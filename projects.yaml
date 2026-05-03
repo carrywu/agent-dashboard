@@ -1,0 +1,73 @@
+projects:
+  project2-agents:
+    name: "行测系统"
+    root: /home/carry/project2
+    tmux_session: project2-agents
+    orchestrator: scripts/agent-orchestrator.sh
+    workers:
+      - supervisor
+      - builder
+      - verifier
+      - diagnostician
+      - archivist
+    agent_dir: .agent
+    report_dirs:
+      - .agent/reports
+    log_dirs:
+      - .agent/logs
+    key_files:
+      checkpoint: .agent/CHECKPOINT.md
+      handoff: .agent/HANDOFF.md
+      resume_prompt: .agent/RESUME_PROMPT.md
+      status: .agent/STATUS.json
+      board: .agent/BOARD.md
+    key_reports:
+      - .agent/reports/builder-report.md
+      - .agent/reports/verifier-report.md
+      - .agent/reports/diagnosis-report.md
+      - .agent/reports/archivist-report.md
+      - .agent/reports/final-report.md
+      - .agent/reports/supervisor-dispatch-b3.md
+    m_stages: true
+    card_type: exam
+
+server:
+  host: "127.0.0.1"
+  port: 8765
+  token: "dashboard-local-token-2026"
+
+security:
+  redact_patterns:
+    - 'sk-[a-zA-Z0-9]+'
+    - 'Bearer\s+[a-zA-Z0-9\-._~+/]+=*'
+    - 'token["\s:=]+[a-zA-Z0-9\-._~+/]+'
+    - 'API[_-]?KEY["\s:=]+[a-zA-Z0-9\-._~+/]+'
+    - 'PRIVATE[_-]?KEY[^\n]*'
+    - 'password["\s:=]+\S+'
+  blocked_commands:
+    - "git push"
+    - "rm -rf"
+    - "DROP DATABASE"
+    - "cat .env"
+    - "cat *.env"
+    - "> .env"
+    - "echo.*>.*env"
+  allowed_commands:
+    - "run-worker"
+    - "status"
+    - "refresh"
+    - "start"
+    - "stop"
+    - "checkpoint"
+    - "handoff"
+    - "resume"
+    - "doctor"
+    - "dry-run"
+    - "continue"
+    - "enter-m3"
+    - "stop-worker"
+  never_read:
+    - ".env"
+    - "*.env"
+    - "*.key"
+    - "*.pem"
